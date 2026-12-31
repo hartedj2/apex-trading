@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>com.apextrade</groupId>
+    <artifactId>apex-parent</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <relativePath>../../pom.xml</relativePath>
+  </parent>
+  <artifactId>apex-risk</artifactId>
+  <name>ApexTrade Pre-Trade Risk</name>
+  <description>Inline SEC 15c3-5 / Reg SHO pre-trade risk gate and kill switch.</description>
+  <dependencies>
+    <dependency>
+      <groupId>com.apextrade</groupId>
+      <artifactId>apex-domain</artifactId>
+    </dependency>
+  </dependencies>
+</project>

@@ -1,0 +1,10 @@
+target/
+node_modules/
+dist/
+.idea/
+*.iml
+.vscode/
+.terraform/
+*.tfstate*
+.env
+*.log
