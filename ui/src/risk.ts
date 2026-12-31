@@ -1,21 +1,16 @@
 import { mid } from './market';
-import type { Quote, RiskCheck, Ticket } from './types';
-
-/** Mirrors com.apextrade.risk.RiskLimits.defaults() on the Java side. */
-export const LIMITS = {
-  maxNotionalUsd: 1_000_000,
-  maxQty: 100_000,
-  collarBps: 500,
-  maxAdvBps: 500,
-};
+import type { Limits, Quote, RiskCheck, Ticket } from './types';
 
 export function referencePrice(t: Ticket, q: Quote): number {
   if (t.type === 'LIMIT' && t.limitPrice > 0) return t.limitPrice;
   return t.side === 'BUY' ? q.ask : q.bid;
 }
 
-/** Client-side preview of the server-side SEC 15c3-5 gate. The backend remains the authority. */
-export function preTradeRisk(t: Ticket, q: Quote, killed: boolean): RiskCheck[] {
+/**
+ * Client-side preview of the server-side SEC 15c3-5 gate, using the limits the backend sends. The backend remains the
+ * authority and also checks rules that are not previewed here (restricted list, Reg SHO).
+ */
+export function preTradeRisk(t: Ticket, q: Quote, killed: boolean, limits: Limits): RiskCheck[] {
   const notional = t.qty * referencePrice(t, q);
   const m = mid(q);
   const checks: RiskCheck[] = [];
@@ -27,29 +22,29 @@ export function preTradeRisk(t: Ticket, q: Quote, killed: boolean): RiskCheck[] 
   });
   checks.push({
     rule: 'MAX_QTY',
-    ok: t.qty > 0 && t.qty <= LIMITS.maxQty,
-    detail: `${t.qty.toLocaleString('en-US')} / ${LIMITS.maxQty.toLocaleString('en-US')}`,
+    ok: Number.isInteger(t.qty) && t.qty > 0 && t.qty <= limits.maxQty,
+    detail: `${t.qty.toLocaleString('en-US')} / ${limits.maxQty.toLocaleString('en-US')}`,
   });
   checks.push({
     rule: 'NOTIONAL_CAP',
-    ok: notional <= LIMITS.maxNotionalUsd,
-    detail: `$${Math.round(notional).toLocaleString('en-US')} / $${LIMITS.maxNotionalUsd.toLocaleString('en-US')}`,
+    ok: notional <= limits.maxNotionalUsd,
+    detail: `$${Math.round(notional).toLocaleString('en-US')} / $${limits.maxNotionalUsd.toLocaleString('en-US')}`,
   });
 
   if (t.type === 'LIMIT') {
     const bps = (Math.abs(t.limitPrice - m) / m) * 10_000;
     checks.push({
       rule: 'PRICE_COLLAR',
-      ok: t.limitPrice > 0 && bps <= LIMITS.collarBps,
-      detail: `${bps.toFixed(0)} bps from mid (max ${LIMITS.collarBps})`,
+      ok: t.limitPrice > 0 && bps <= limits.collarBps,
+      detail: `${bps.toFixed(0)} bps from mid (max ${limits.collarBps})`,
     });
   }
 
   const advBps = (t.qty / q.adv) * 10_000;
   checks.push({
     rule: 'ADV_PARTICIPATION',
-    ok: advBps <= LIMITS.maxAdvBps,
-    detail: `${advBps.toFixed(2)} bps of ADV (max ${LIMITS.maxAdvBps})`,
+    ok: advBps <= limits.maxAdvBps,
+    detail: `${advBps.toFixed(2)} bps of ADV (max ${limits.maxAdvBps})`,
   });
 
   return checks;

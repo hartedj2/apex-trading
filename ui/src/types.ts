@@ -1,6 +1,9 @@
-export type Side = 'BUY' | 'SELL';
+export type Side = 'BUY' | 'SELL' | 'SELL_SHORT';
 export type OrderType = 'LIMIT' | 'MARKET' | 'TWAP' | 'VWAP';
-export type OrderStatus = 'STAGED' | 'WORKING' | 'FILLED' | 'CANCELED' | 'REJECTED';
+/** Mirrors com.apextrade.domain.OrderStatus. */
+export type OrderStatus = 'PENDING_RISK' | 'REJECTED' | 'WORKING' | 'PARTIALLY_FILLED' | 'FILLED' | 'CANCELED';
+
+export const isOpen = (s: OrderStatus) => s === 'WORKING' || s === 'PARTIALLY_FILLED';
 
 export interface Quote {
   sym: string;
@@ -29,7 +32,7 @@ export interface Order {
   venue: string;
   account: string;
   status: OrderStatus;
-  rejectReason?: string;
+  rejectReason: string | null;
 }
 
 export interface Ticket {
@@ -42,22 +45,41 @@ export interface Ticket {
   account: string;
 }
 
-export type AuditKind =
-  | 'SESSION'
-  | 'RISK_PASS'
-  | 'RISK_REJECT'
-  | 'ROUTE'
-  | 'FILL'
-  | 'CANCEL'
-  | 'KILL'
-  | 'RESET';
-
 export interface AuditEntry {
   seq: number;
   time: string;
-  kind: AuditKind;
-  orderId?: string;
+  /** Event name from the backend OMS, e.g. ORDER_RECEIVED, RISK_REJECT, FILL. */
+  type: string;
+  orderId: string | null;
   detail: string;
+  hash: string;
+}
+
+export interface Limits {
+  maxNotionalUsd: number;
+  maxQty: number;
+  collarBps: number;
+  maxAdvBps: number;
+}
+
+/** Mirrors com.apextrade.api.Dtos.StateDto. Orders and audit are newest first. */
+export interface ApiState {
+  quotes: Quote[];
+  orders: Order[];
+  audit: AuditEntry[];
+  killed: boolean;
+  killReason: string | null;
+  auditVerified: boolean;
+  auditCount: number;
+  limits: Limits;
+}
+
+/** Mirrors com.apextrade.api.Dtos.SubmitResponse. */
+export interface SubmitResult {
+  orderId: string;
+  status: OrderStatus;
+  duplicate: boolean;
+  rejectReason: string | null;
 }
 
 export interface RiskCheck {

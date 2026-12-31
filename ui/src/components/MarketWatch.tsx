@@ -3,15 +3,16 @@ import type { Quote } from '../types';
 
 interface Props {
   quotes: Quote[];
+  connected: boolean;
   selected: string;
   onSelect: (sym: string) => void;
 }
 
-export function MarketWatch({ quotes, selected, onSelect }: Props) {
+export function MarketWatch({ quotes, connected, selected, onSelect }: Props) {
   return (
     <section className="panel">
       <h3>
-        Market Watch (L1) <span className="badge live">LIVE</span>
+        Market Watch (L1) <span className={connected ? 'badge live' : 'badge'}>{connected ? 'LIVE' : 'STALE'}</span>
       </h3>
       <table className="grid">
         <thead>
