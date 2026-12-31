@@ -18,10 +18,9 @@ function allocate(filled: number): number[] {
 interface Props {
   orders: Order[];
   onCancel: (id: string) => void;
-  onRoute: (id: string) => void;
 }
 
-export function OmsView({ orders, onCancel, onRoute }: Props) {
+export function OmsView({ orders, onCancel }: Props) {
   const filledOrders = orders.filter((o) => o.filled > 0);
 
   const net = new Map<string, { qty: number; cost: number }>();
@@ -33,7 +32,7 @@ export function OmsView({ orders, onCancel, onRoute }: Props) {
 
   return (
     <div className="stack">
-      <Blotter orders={orders} onCancel={onCancel} onRoute={onRoute} />
+      <Blotter orders={orders} onCancel={onCancel} />
 
       <section className="panel">
         <h3>Net Positions</h3>

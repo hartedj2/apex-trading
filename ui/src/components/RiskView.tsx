@@ -1,15 +1,13 @@
 import { usd } from '../market';
-import { LIMITS } from '../risk';
-import type { AuditEntry, Order } from '../types';
+import { isOpen, type ApiState } from '../types';
 
 interface Props {
-  orders: Order[];
-  audit: AuditEntry[];
-  killed: boolean;
+  server: ApiState;
 }
 
-export function RiskView({ orders, audit, killed }: Props) {
-  const open = orders.filter((o) => o.status === 'WORKING' || o.status === 'STAGED').length;
+export function RiskView({ server }: Props) {
+  const { orders, audit, killed, limits, auditVerified, auditCount } = server;
+  const open = orders.filter((o) => isOpen(o.status)).length;
   const rejected = orders.filter((o) => o.status === 'REJECTED').length;
   const grossFilled = orders.reduce((sum, o) => sum + o.filled * o.avgPx, 0);
 
@@ -46,19 +44,19 @@ export function RiskView({ orders, audit, killed }: Props) {
           <tbody>
             <tr>
               <td>Max order notional</td>
-              <td className="num mono">{usd(LIMITS.maxNotionalUsd)}</td>
+              <td className="num mono">{usd(limits.maxNotionalUsd)}</td>
             </tr>
             <tr>
               <td>Max order quantity</td>
-              <td className="num mono">{LIMITS.maxQty.toLocaleString('en-US')}</td>
+              <td className="num mono">{limits.maxQty.toLocaleString('en-US')}</td>
             </tr>
             <tr>
               <td>Price collar vs. mid</td>
-              <td className="num mono">{LIMITS.collarBps} bps</td>
+              <td className="num mono">{limits.collarBps} bps</td>
             </tr>
             <tr>
               <td>ADV participation</td>
-              <td className="num mono">{LIMITS.maxAdvBps} bps</td>
+              <td className="num mono">{limits.maxAdvBps} bps</td>
             </tr>
           </tbody>
         </table>
@@ -66,7 +64,13 @@ export function RiskView({ orders, audit, killed }: Props) {
 
       <section className="panel">
         <h3>
-          Audit Stream <span className="muted">Append-only; production sink is S3 Object Lock (WORM)</span>
+          Audit Stream{' '}
+          <span className={auditVerified ? 'up' : 'down'}>
+            {auditVerified ? 'Hash chain verified' : 'HASH CHAIN BROKEN'}
+          </span>
+          <span className="muted">
+            Showing {audit.length} of {auditCount} events
+          </span>
         </h3>
         <table className="grid">
           <thead>
@@ -84,7 +88,7 @@ export function RiskView({ orders, audit, killed }: Props) {
                 <td className="num mono">{a.seq}</td>
                 <td className="mono">{a.time}</td>
                 <td>
-                  <span className={`status ${a.kind.toLowerCase()}`}>{a.kind}</span>
+                  <span className={`status ${a.type.toLowerCase()}`}>{a.type}</span>
                 </td>
                 <td className="mono">{a.orderId ?? '—'}</td>
                 <td>{a.detail}</td>

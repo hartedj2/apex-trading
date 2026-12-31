@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { mid } from '../market';
 import { allPass, preTradeRisk, referencePrice } from '../risk';
-import type { OrderType, Quote, Side, Ticket } from '../types';
+import type { Limits, OrderType, Quote, Side, Ticket } from '../types';
 
 interface Props {
   quote: Quote;
   killed: boolean;
+  limits: Limits;
+  disabled: boolean;
   onSubmit: (t: Ticket) => void;
 }
 
@@ -13,7 +15,7 @@ const ORDER_TYPES: OrderType[] = ['LIMIT', 'MARKET', 'TWAP', 'VWAP'];
 const VENUES = ['SOR', 'NASDAQ', 'NYSE', 'IEX'];
 const ACCOUNTS = ['FUND-ALPHA', 'FUND-BETA', 'FUND-GAMMA'];
 
-export function OrderTicket({ quote, killed, onSubmit }: Props) {
+export function OrderTicket({ quote, killed, limits, disabled, onSubmit }: Props) {
   const [side, setSide] = useState<Side>('BUY');
   const [qty, setQty] = useState(500);
   const [type, setType] = useState<OrderType>('LIMIT');
@@ -26,7 +28,7 @@ export function OrderTicket({ quote, killed, onSubmit }: Props) {
   }, [quote.sym]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ticket: Ticket = { side, symbol: quote.sym, qty, type, limitPrice: type === 'LIMIT' ? limit : 0, venue, account };
-  const checks = preTradeRisk(ticket, quote, killed);
+  const checks = preTradeRisk(ticket, quote, killed, limits);
   const pass = allPass(checks);
   const notional = qty * referencePrice(ticket, quote);
 
@@ -104,7 +106,7 @@ export function OrderTicket({ quote, killed, onSubmit }: Props) {
         </ul>
       </div>
 
-      <button className={side === 'BUY' ? 'submit buy' : 'submit sell'} onClick={() => onSubmit(ticket)}>
+      <button className={side === 'BUY' ? 'submit buy' : 'submit sell'} disabled={disabled} onClick={() => onSubmit(ticket)}>
         Submit {side} {quote.sym}
       </button>
     </section>

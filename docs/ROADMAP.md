@@ -11,7 +11,8 @@ Based on the 22-week plan. Checked items exist in the repo today.
 - [ ] PTP/chrony clock sync plan
 
 ## Phase 2 (weeks 5–10): Execution core
-- [ ] API service (gRPC/WebSocket) wrapping `OrderManagementSystem`; connect the UI
+- [x] HTTP/SSE API service wrapping `OrderManagementSystem`; connect the UI
+- [ ] Move the API to gRPC/WebSocket; add authentication
 - [ ] Alpaca (or IBKR) `BrokerGateway` implementation behind the existing SPI
 - [ ] Market data ingest, Kafka topics, ClickHouse sink
 - [ ] Smart order router and TWAP/VWAP slicer

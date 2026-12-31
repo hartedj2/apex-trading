@@ -16,6 +16,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font-size: 13px; }
 button { font: inherit; cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .mono { font-family: ui-monospace, 'SF Mono', Consolas, monospace; }
 .num { text-align: right; }
@@ -84,10 +85,10 @@ button { font: inherit; cursor: pointer; }
 
 .status { font-size: 11px; padding: 1px 8px; border-radius: 10px; background: var(--panel-2); }
 .status.filled, .status.risk_pass, .status.fill { color: var(--green); }
-.status.working, .status.route { color: var(--blue); }
-.status.staged, .status.session, .status.reset { color: var(--amber); }
-.status.canceled, .status.cancel { color: var(--muted); }
-.status.rejected, .status.risk_reject, .status.kill { color: var(--red); }
+.status.working, .status.partially_filled, .status.order_received, .status.order_routed { color: var(--blue); }
+.status.pending_risk, .status.session_opened, .status.kill_switch_reset { color: var(--amber); }
+.status.canceled, .status.cancel_requested { color: var(--muted); }
+.status.rejected, .status.risk_reject, .status.venue_reject, .status.kill_switch_engaged { color: var(--red); }
 .link { background: none; border: 0; color: var(--blue); padding: 0; }
 .link:hover { text-decoration: underline; }
 

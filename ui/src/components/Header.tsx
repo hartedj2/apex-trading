@@ -12,12 +12,15 @@ const TABS: { id: Tab; label: string }[] = [
 interface Props {
   tab: Tab;
   onTab: (t: Tab) => void;
+  connected: boolean;
   killed: boolean;
+  /** A halt or resume request is awaiting the backend's answer. */
+  switching: boolean;
   onKill: () => void;
   onReset: () => void;
 }
 
-export function Header({ tab, onTab, killed, onKill, onReset }: Props) {
+export function Header({ tab, onTab, connected, killed, switching, onKill, onReset }: Props) {
   const [now, setNow] = useState(clock());
   useEffect(() => {
     const t = setInterval(() => setNow(clock()), 1000);
@@ -37,15 +40,15 @@ export function Header({ tab, onTab, killed, onKill, onReset }: Props) {
         ))}
       </nav>
       <div className="header-right">
-        <span className="muted">FIX 4.4 · 0.4ms</span>
+        <span className={connected ? 'up' : 'down'}>● {connected ? 'Connected (simulated market)' : 'Disconnected'}</span>
         <span className="mono">{now} ET</span>
         {killed ? (
-          <button className="kill resume" onClick={onReset}>
-            RESUME TRADING
+          <button className="kill resume" onClick={onReset} disabled={switching || !connected}>
+            {switching ? 'RESUMING…' : 'RESUME TRADING'}
           </button>
         ) : (
-          <button className="kill" onClick={onKill}>
-            KILL SWITCH
+          <button className="kill" onClick={onKill} disabled={switching}>
+            {switching ? 'HALTING…' : 'KILL SWITCH'}
           </button>
         )}
       </div>

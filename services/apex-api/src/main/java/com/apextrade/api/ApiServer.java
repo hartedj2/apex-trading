@@ -85,7 +85,8 @@ public final class ApiServer {
         return http.getAddress().getPort();
     }
 
-    void broadcast() {
+    /** Synchronized so snapshots are queued in the order they were taken; a stale one must never land last. */
+    synchronized void broadcast() {
         if (subscribers.isEmpty()) {
             return;
         }
@@ -164,9 +165,11 @@ public final class ApiServer {
         ex.getResponseHeaders().set("Cache-Control", "no-cache");
         ex.sendResponseHeaders(200, 0);
         BlockingQueue<String> queue = new ArrayBlockingQueue<>(8);
-        subscribers.add(queue);
         try (OutputStream out = ex.getResponseBody()) {
-            queue.add(json.writeValueAsString(engine.snapshot()));
+            synchronized (this) {
+                queue.add(json.writeValueAsString(engine.snapshot()));
+                subscribers.add(queue);
+            }
             while (true) {
                 String msg = queue.poll(15, TimeUnit.SECONDS);
                 String frame = msg == null ? ": ping\n\n" : "event: state\ndata: " + msg + "\n\n";
